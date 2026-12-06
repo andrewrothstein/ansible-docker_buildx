@@ -1,11 +1,17 @@
 ---
-- hosts: all
-  roles:
-    - role: andrewrothstein.docker_binaries
-    - role: '{{ playbook_dir }}'
+- name: Testing andrewrothstein.docker_buildx
+  hosts: all
   tasks:
-    - command: docker buildx version
+    - name: Installing andrewrothstein.docker_binaries
+      ansible.builtin.include_role:
+        name: andrewrothstein.docker_binaries
+    - name: Installing docker_buildx
+      ansible.builtin.include_role:
+        name: '{{ playbook_dir }}'
+    - name: Executing 'docker buildx version'
+      ansible.builtin.command: docker buildx version
+      changed_when: false
       register: docker_buildx_test_output
-    - name: docker buildx version
-      debug:
+    - name: Output of 'docker buildx version'
+      ansible.builtin.debug:
         msg: '{{ docker_buildx_test_output.stdout }}'
